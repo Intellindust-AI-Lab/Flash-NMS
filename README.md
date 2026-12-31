@@ -6,7 +6,7 @@ Xuanlong Yu and Xi Shen · Intellindust AI Lab
 
 Header-only C++17 hard NMS and linear Soft-NMS for CPUs. The kernels use the standard library and preserve greedy order. Hard and linear suppression now share a center index, compact row links and class lookup. Both accept one flat image with optional class IDs.
 
-[Interactive results](https://xuanlong-yu.github.io/flash-nms/#cpu) · [Step-by-step demo](https://xuanlong-yu.github.io/flash-nms/#demo) · [Paper](https://github.com/xuanlongORZ/Flash-NMS-with-Dynamic-Center-Bins-for-CPU-Inference/blob/main/main.pdf) · [Build](#build)
+[Interactive results](https://xuanlong-yu.github.io/flash-nms/#cpu) · [Step-by-step demo](https://xuanlong-yu.github.io/flash-nms/#demo) · [Paper](https://github.com/xuanlongORZ/Flash-NMS-with-Dynamic-Center-Bins-for-CPU-Inference2/blob/main/main.pdf) · [Build](#build)
 
 ## Choose an interface
 
@@ -73,6 +73,22 @@ For hard NMS with explicit IDs on NMS-Bench, Flash-NMS uses an estimated 37,705 
 [Linear Soft-NMS](https://xuanlong-yu.github.io/flash-nms/?mode=linear#cpu) on NMS-Bench with explicit IDs (IoU threshold 0.70, score threshold 0.08) takes 3.59 µs per image on EPYC, compared with 10.31 for grouped OpenCV and 12.88 for the BOE-NMS adaptation. It returns the same ordered rows and FP32 scores. Its mean peak is 2.03 KiB.
 
 [Five-CPU summary](results/fixed/summary.csv) · [Grid ablation](results/fixed/ablation.csv) · [Metric definitions](results/fixed/README.md)
+
+### Width and score filtering
+
+The default width b comes from the uniform-spacing model. Half width is fastest in 8 of 12 hard NMS settings, and quarter width wins the other four. All three widths beat the separately measured BOE-NMS and OpenCV baselines in each of those settings. Linear Soft-NMS favors b in all six comparisons. At the same 0.08 score floor, the hard NMS advantage of half width shrinks on EPYC and reverses on M4. The score filter changes both candidate count and spatial distribution.
+
+![Width sensitivity across three CPUs and both layouts](docs/bin-width.svg)
+
+Post-NMS mAP at hard NMS IoU 0.70, averaged equally over workloads. Both layouts agree at the precision shown. The main hard NMS results use the original predictions.
+
+| Workloads | Original | Floor 0.01 | Floor 0.08 |
+|---|---:|---:|---:|
+| COCO (13) | 44.083 | 43.934 | 42.794 |
+| Open Images (5) | 29.752 | 29.315 | 26.531 |
+| All 18 | 40.102 | 39.873 | 38.277 |
+
+[Width sweep](results/fixed/widths.csv) · [Latency with and without the 0.08 floor](docs/score-floor.svg) · [Accuracy by workload](results/fixed/score-accuracy.csv)
 
 ## Global selection and local search
 

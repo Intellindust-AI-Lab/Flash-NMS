@@ -76,7 +76,22 @@ For hard NMS with explicit IDs on NMS-Bench, Flash-NMS uses an estimated 37,705 
 
 ### Width and score filtering
 
-The default width b comes from the uniform-spacing model. Half width is fastest in 8 of 12 hard NMS settings, and quarter width wins the other four. All three widths beat the separately measured BOE-NMS and OpenCV baselines in each of those settings. Linear Soft-NMS favors b in all six comparisons. At the same 0.08 score floor, the hard NMS advantage of half width shrinks on EPYC and reverses on M4. The score filter changes both candidate count and spatial distribution.
+On EPYC 7543, we rotate b, b/2, b/4 and 2b on identical inputs in both layouts. At each score floor the four widths return the same ordered indices and linear scores within each layout. On unfiltered NMS-Bench, b/4 narrowly leads b/2 for hard NMS. Half width leads at 0.005 and 0.01. Linear Soft-NMS favors b in all six settings. The score floor changes post-NMS mAP, averaged over 18 workloads at IoU 0.70.
+
+| Rule | No extra filter | Floor 0.005 | Floor 0.01 |
+|---|---:|---:|---:|
+| Hard NMS | 40.102 | 39.998 | 39.873 |
+| Linear Soft-NMS | 40.094 | 39.981 | 39.862 |
+
+![Relative latency by score floor on EPYC](docs/threshold-width.svg)
+
+On YOLOE-v8-S, Top 5k saves about 88% of post-processing time in both layouts at a cost of 0.012 Fixed AP points. Halving b after this step saves less than 2 µs per image. These timings include selection, layout preparation, NMS and index mapping. On YOLOE-26S, 2b beats b by 5.0% with shifted boxes but trails it by 0.7% with explicit IDs.
+
+[Four widths on EPYC](results/fixed/threshold-width.csv) · [Post-NMS accuracy](results/fixed/threshold-accuracy.csv) · [OVOD NMS and total latency](results/fixed/ovod-width.csv)
+
+#### Cross-CPU controls
+
+The default width b comes from the uniform-spacing model. In the separate three-CPU sweep (b through b/8), half width is fastest in 8 of 12 hard NMS settings, and quarter width wins the other four. All three widths beat the separately measured BOE-NMS and OpenCV baselines in each of those settings. Linear Soft-NMS favors b in all six comparisons. At the same 0.08 score floor, the hard NMS advantage of half width shrinks on EPYC and reverses on M4. The score filter changes both candidate count and spatial distribution.
 
 ![Width sensitivity across three CPUs and both layouts](docs/bin-width.svg)
 

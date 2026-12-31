@@ -96,8 +96,14 @@ std::vector<int> hard_index(const std::vector<std::array<T, 5>>& boxes, T thresh
         const T w = std::min(a[2], b[2]) - std::max(a[0], b[0]) + pad;
         const T h = std::min(a[3], b[3]) - std::max(a[1], b[1]) + pad;
         if (early && (w <= 0 || h <= 0)) return false;
-        const T inter = std::max(T(0), w) * std::max(T(0), h);
-        const T sum = size + other;
+        T inter = std::max(T(0), w) * std::max(T(0), h);
+        T sum = size + other;
+        // The sum can overflow even when both areas and their union fit.
+        // Halve all three terms only in that case to preserve normal rounding.
+        if (sum > std::numeric_limits<T>::max()) {
+            sum = size * T(.5) + other * T(.5);
+            inter *= T(.5);
+        }
         const T total = sum - inter;
         const T iou = inter / (total == 0 ? T(1) : total);
         if constexpr (opencv_rect2d) {

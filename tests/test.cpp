@@ -58,6 +58,20 @@ template <class T> int exercise() {
     return tests;
 }
 
+template<class T> int check_area_sum_overflow() {
+    using Rows = std::vector<std::array<T, 5>>;
+    using IDs = std::vector<int>;
+    // Both areas and the union fit, but the sum overflows even for the nested pair.
+    const T height = std::ldexp(T(3), std::numeric_limits<T>::max_exponent - 2);
+    Rows rows{{0, 0, 1, height, 1}, {0, 0, 1, height, T(.75)},
+              {0, 0, 1, height / 2, T(.5)}};
+    if (flash::nms(rows, T(.5)) != IDs{0, 2} ||
+        flash::nms(rows, std::nextafter(T(.5), T(0))) != IDs{0} ||
+        flash::nms(rows, T(1)) != IDs{0, 1, 2})
+        throw std::runtime_error("IoU with overflowing area sum");
+    return 3;
+}
+
 // Separate OpenCV semantics from the default mathematical IoU contract.
 void check_opencv() {
     using Rows = std::vector<std::array<double, 5>>;
@@ -271,8 +285,9 @@ void check_rank_precision() {
 }
 
 int main() {
+    const int overflow_cases = check_area_sum_overflow<float>() + check_area_sum_overflow<double>();
     check_rank_precision();
     check_opencv();
-    std::cout << exercise<float>() + exercise<double>() + check_sparse() + check_adaptive_grid() + check_geometry() + 16
+    std::cout << overflow_cases + exercise<float>() + exercise<double>() + check_sparse() + check_adaptive_grid() + check_geometry() + 16
                  + check_valid<float>() + check_valid<double>() + check_valid<double, true>() << " cases passed\n";
 }

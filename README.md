@@ -6,7 +6,7 @@ Xuanlong Yu and Xi Shen · Intellindust AI Lab
 
 Header-only C++17 hard NMS and linear Soft-NMS for CPUs. The kernels use the standard library and preserve greedy order. Hard and linear suppression now share a center index, compact row links and class lookup. Both accept one flat image with optional class IDs.
 
-[Interactive results](https://xuanlong-yu.github.io/flash-nms/#cpu) · [Step-by-step demo](https://xuanlong-yu.github.io/flash-nms/#demo) · [Paper](https://github.com/xuanlongORZ/Flash-NMS-with-Dynamic-Center-Bins-for-CPU-Inference2/blob/main/main.pdf) · [Build](#build)
+[Interactive results](https://xuanlong-yu.github.io/flash-nms/#cpu) · [Step-by-step demo](https://xuanlong-yu.github.io/flash-nms/#demo) · [Build](#build)
 
 ## Choose an interface
 
@@ -22,7 +22,7 @@ Header-only C++17 hard NMS and linear Soft-NMS for CPUs. The kernels use the sta
 
 ## Results
 
-The [fixed kernels](include/) share one center index for Hard NMS and Linear Soft-NMS. We evaluated cached predictions on five CPUs with one thread per image. The main comparisons use Hard NMS.
+We evaluated the [benchmark kernels](https://github.com/Intellindust-AI-Lab/Flash-NMS/tree/f3fa351e7fd4c0bd40655afe6dc483d79fbef2a2/include) on cached predictions with one thread per image on five CPUs. The timings and operation counts predate the [FP64 rounding guard](docs/parameter-free.md#numerical-behavior). On EPYC, the original and updated kernels returned identical ordered indices in 1,648,218 paired hard NMS calls across NMS-Bench and YOLOE-26S.
 
 ![Hard NMS latency across five CPUs for OpenCV, BOE-NMS and Flash-NMS](docs/speedup.svg)
 
@@ -226,7 +226,7 @@ cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
-Tests compare both index directions, precisions and tie policies against quadratic greedy NMS. They cover class offsets, ring collisions, ties, zero-area boxes, threshold equality and fallbacks. Linear tests check IDs and FP32 scores against an exhaustive scan after every update.
+Tests compare both index directions, precisions and tie policies against quadratic greedy NMS. They cover class offsets, ring collisions, ties, zero-area boxes, FP64 centers near bin boundaries, threshold equality and fallbacks. Linear tests check IDs and FP32 scores against an exhaustive scan after every update.
 
 ## References
 

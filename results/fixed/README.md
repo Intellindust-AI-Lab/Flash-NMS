@@ -1,6 +1,6 @@
 # Flash-NMS benchmark summaries
 
-Each row describes an aggregate over a workload. See the paper for the evaluation protocol.
+Each row describes an aggregate over a workload. We timed cached predictions with one thread per image. Timings exclude model inference, disk reads and output verification. The measurements use the [original headers](https://github.com/Intellindust-AI-Lab/Flash-NMS/tree/f3fa351e7fd4c0bd40655afe6dc483d79fbef2a2/include) before the FP64 rounding guard.
 
 - summary.csv reports median latency across pass means in microseconds per image. FLOPs are estimated scalar operations per image. Mean peak heap storage is measured on EPYC in KiB per image. Empty cells indicate unavailable measurements.
 - ablation.csv compares hard NMS grid settings on EPYC.

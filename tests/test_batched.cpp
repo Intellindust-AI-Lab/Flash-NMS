@@ -119,6 +119,25 @@ template<class T> void exercise() {
 }
 
 int main() {
+    // The two nested FP64 boxes have IoU 3/4. Rounding their centers can
+    // separate their bins when the third row sets the mean window near 1.
+    const double u = std::numeric_limits<double>::epsilon();
+    const double x = 1 + u;
+    for (double sign : {1., -1.}) {
+        auto tiny_box = [&](int width, double score) {
+            const double a = sign * x, b = sign * (x + width * u);
+            return std::array<double, 5>{std::min(a, b), 0, std::max(a, b), 1, score};
+        };
+        Rows<double> edge{tiny_box(4, .9), tiny_box(3, .8), {0, 5, 6.999999503294652, 6, .7}};
+        for (int pass = 0; pass < 2; ++pass) {
+            check(edge, IDs{0, 0, 1}, .7);
+            check(edge, IDs{0, 0, 0}, .7);
+            // IoU equal to the threshold must still retain both rows.
+            check(edge, IDs{0, 0, 1}, .75);
+            check(edge, IDs{0, 0, 0}, .75);
+            std::swap(edge[0][4], edge[1][4]);  // Ranked, then unsorted.
+        }
+    }
     for (int n : {32767, 32768, 32769, 65538}) {
         Rows<float> boxes(n, {0,0,6,6,.75f});
         IDs labels(n, 7);

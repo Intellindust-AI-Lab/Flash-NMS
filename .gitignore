@@ -88,3 +88,9 @@ nms-data.zip
 /results/fixed/*passes*.csv
 *.npz
 *.npy
+
+# Keep manuscript sources and compiled copies outside this repository.
+/paper/
+/manuscript/
+*.tex
+*.pdf

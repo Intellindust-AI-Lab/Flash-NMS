@@ -109,7 +109,13 @@ std::vector<int> hard_index(const std::vector<std::array<T, 5>>& boxes, T thresh
     };
     auto window = [&](const auto& a, double cx) {
         if (!scale) return std::pair<int, int>{0, 0};
-        const double radius = (double(a[2]) - a[0] + pad) * grid.ratio * scale;
+        double radius = (double(a[2]) - a[0] + pad) * grid.ratio * scale;
+        if constexpr (std::is_same_v<T, double>) {
+            // The IoU slack scales with width. For a box just a few ULPs wide,
+            // rounding either scaled center can exceed that slack. Expand the
+            // query in bin units for both center sums/products and endpoints.
+            radius += 8 * std::numeric_limits<double>::epsilon() * (std::abs(cx) + radius);
+        }
         const int first = int(cx - radius);
         return std::pair<int, int>{first, std::min(int(cx + radius), first + slots - 1)};
     };

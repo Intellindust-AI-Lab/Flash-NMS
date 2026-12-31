@@ -1,8 +1,13 @@
 # Flash-NMS: Dynamic Center Binning for Fast Non-Maximum Suppression
 
-Xuanlong Yu and Xi Shen · Intellindust AI Lab
+<p align="center">
+  <a href="https://xuanlong-yu.github.io/flash-nms/"><img src="https://img.shields.io/badge/Webpage-Flash--NMS-007ec6.svg" alt="Webpage · Flash-NMS"></a>
+  <!-- arXiv URL pending -->
+  <img src="https://img.shields.io/badge/arXiv-paper-e07035.svg" alt="arXiv paper">
+  <a href="./LICENSE.md"><img src="https://img.shields.io/badge/License-Flash--NMS%20License-6aaa22.svg" alt="License · Flash-NMS License"></a>
+</p>
 
-[![License](https://img.shields.io/badge/License-Flash--NMS%20License-green.svg)](./LICENSE.md)
+Xuanlong Yu and Xi Shen · Intellindust AI Lab
 
 Header-only C++17 hard NMS and linear Soft-NMS for CPUs. The kernels use the standard library and preserve greedy order. Hard and linear suppression now share a center index, compact row links and class lookup. Both accept one flat image with optional class IDs.
 
